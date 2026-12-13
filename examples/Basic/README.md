@@ -26,13 +26,22 @@ FAILのときは、クロック（発振器の出力がXINに入っているか�
 
 - [PlatformIO](https://platformio.org/)
 - Framework: Arduino
-- Board: `m5stack-core-esp32`（M5Stack Basic）
 - 依存ライブラリ: [M5Unified](https://github.com/m5stack/M5Unified)
+
+## 対応機種
+
+M5Unifiedを使っているため、ソースは全機種共通です。Port A（I2C）のピンは、機種に応じて自動で選ばれます。
+
+| 機種 | PlatformIO環境 | Port A (SDA/SCL) | 動作確認 |
+| --- | --- | --- | --- |
+| M5Stack Basic | `m5stack-basic` | 21 / 22 | 確認済み |
+| M5Stack Core2 | `m5stack-core2` | 32 / 33 | 確認済み |
+| M5Stack CoreS3 / CoreS3 SE | `m5stack-cores3` | 2 / 1 | 確認済み |
 
 ## 使い方
 
 ```
-pio run -t upload
+pio run -e m5stack-core2 -t upload
 pio device monitor
 ```
 

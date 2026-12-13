@@ -74,8 +74,19 @@ GPSモジュールやEnOceanユニットなど、Grove UART対応の機器を、
 
 ## 対応機種
 
-サンプルは、M5Stack Basic（Port A：SDA=GPIO21、SCL=GPIO22）で動作確認しています。
-他の機種（Core2、CoreS3 など）は、サンプルの `PIN_SDA` / `PIN_SCL` を、その機種のPort Aに合わせて書き換えてください。
+[Basic](examples/Basic) サンプルは、次の機種に対応しています。Port A（I2C）のピンは機種ごとに自動で切り替わります。
+
+| 機種 | PlatformIO環境 | Port A (SDA/SCL) | 動作確認 |
+| --- | --- | --- | --- |
+| M5Stack Basic | `m5stack-basic` | 21 / 22 | 確認済み |
+| M5Stack Core2 | `m5stack-core2` | 32 / 33 | 確認済み |
+| M5Stack CoreS3 / CoreS3 SE | `m5stack-cores3` | 2 / 1 | 確認済み |
+
+```
+pio run -e m5stack-core2 -t upload
+```
+
+その他のサンプルは、M5Stack Basic（SDA=GPIO21、SCL=GPIO22）で作っています。他の機種で使う場合は、`PIN_SDA` / `PIN_SCL` をその機種のPort Aに合わせて書き換えてください。
 
 ---
 
@@ -99,10 +110,11 @@ GPSモジュールやEnOceanユニットなど、Grove UART対応の機器を、
 
 ## 動作確認の状況
 
-2026年12月に、M5Stack Basicで確認しました。
+2026年12月に、M5Stack Basicで確認しました（Basicサンプルは、Core2・CoreS3/CoreS3 SEでも確認）。
 
 | 確認内容 | 結果 |
 | --- | --- |
+| Basicサンプル（内部ループバック）：M5Stack Basic / Core2 / CoreS3 / CoreS3 SE | 動作 |
 | 内部ループバック（ch0〜ch3） | 4ch すべて正常 |
 | 外付けループバック（ch0〜ch2、9600／115200bps、64バイト） | 一致 |
 | 外付けループバック（ch3） | 一致 |
