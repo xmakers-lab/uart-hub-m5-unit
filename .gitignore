@@ -1,0 +1,8 @@
+# PlatformIO
+.pio/
+
+# VSCode
+.vscode/
+
+# Claude Code
+.claude/

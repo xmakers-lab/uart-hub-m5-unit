@@ -1,0 +1,116 @@
+
+# UART Hub Unit for M5Stack
+
+M5StackのGrove（I2C）1本から、UART機器を最大4台つなげるためのハブユニットです。
+
+---
+
+## 概要
+
+![](images/product_01.png)
+
+| 背面 | 斜め |
+| --- | --- |
+| ![](images/product_02.png) | ![](images/product_03.png) |
+
+I2C-UARTブリッジIC「MAX14830」（Analog Devices / Maxim、UART×4ch内蔵）を搭載したユニットです。
+M5StackのGrove（Port A / I2C）に1本つなぐだけで、4つのGrove UARTソケット（ch0〜ch3）が使えるようになります。
+GPSモジュールやEnOceanユニットなど、Grove UART対応の機器を、変換ケーブルなしでそのまま挿せます。
+
+---
+
+## 特徴
+
+- Grove（I2C）1本で、UARTを4ch追加
+- 各chはGrove HY2.0-4P（UARTタイプ、RX/TX/VCC/GND）。Grove UART対応の機器を直結
+- チャンネルごとに独立したI2Cアドレス（ch0〜ch3）。「ch0のGPS、ch1のEnOcean」のように番号で扱える
+- 基板上の24MHz発振器をクロックに使用（ボーレートは分周で設定）
+- ファームウェア書き込みは不要（ICのレジスタをI2Cで設定して使う）
+
+---
+
+## 仕様
+
+| 項目 | 内容 |
+| --- | --- |
+| 搭載IC | MAX14830（UART×4ch、FIFO 128バイト/ch） |
+| ホスト側 | Grove HY2.0-4P（I2C：SDA/SCL/5V/GND） |
+| UART側 | Grove HY2.0-4P（UARTタイプ：RX/TX/VCC/GND）×4 |
+| I2Cアドレス | ch0=`0x6C`、ch1=`0x5C`、ch2=`0x2C`、ch3=`0x1C` |
+| 電源 | 5V（ホスト側Groveから給電。基板上のLDOで3.3Vを生成） |
+| UARTソケットの電圧 | VCC・RX/TXとも3.3V |
+| I2C信号 | 3.3V |
+| クロック | 24MHz発振器（XINに入力） |
+
+基板上のソケットには、ch番号（0〜3）が印字されています。
+
+---
+
+## 注意
+
+- 電源は、ホスト側のGrove（Port A）の**5V**から取ります。基板上のLDOで3.3Vを作り、MAX14830・I2Cのプルアップ・UARTソケットのVCCに供給します。
+- **UARTソケットの信号とVCCは3.3Vです。** 5V駆動のUART機器をつなぐ場合は、別途レベル変換が必要です。
+- Groveケーブル・つなぐUART機器は付属しません。
+- ボーレートは、24MHzの分周で決まります（本リポジトリのサンプルは、`(24MHz) / (16 × ボーレート)` を整数部と小数部（1/16単位）に分けて設定しています）。9600bpsは誤差なし、115200bpsは約+0.16%、57600bpsは約-0.08%です。
+
+---
+
+## 必要なもの
+
+- M5Stack本体
+- 本ユニット（uart-hub-m5-unit）
+- Groveケーブル
+- つなぐUART機器
+
+---
+
+## 接続方法
+
+1. 本ユニットを、M5StackのGrove（Port A / I2C）にGroveケーブルでつなぐ
+2. UART機器を、ch0〜ch3のいずれかのソケットにつなぐ
+3. サンプルを書き込む
+
+---
+
+## 対応機種
+
+サンプルは、M5Stack Basic（Port A：SDA=GPIO21、SCL=GPIO22）で動作確認しています。
+他の機種（Core2、CoreS3 など）は、サンプルの `PIN_SDA` / `PIN_SCL` を、その機種のPort Aに合わせて書き換えてください。
+
+---
+
+## Examples
+
+動作確認は、次の順に進めるのがおすすめです。
+
+### [Basic](examples/Basic)
+
+**内部ループバックの確認（配線不要）。** 4chそれぞれで、チップ内部のループバックを使って1バイトを送り、受信FIFOに戻るかを調べます。基板が動いているかの、最初の確認です。
+
+### [ExternalLoopback](examples/ExternalLoopback)
+
+**外付けループバックの確認。** UARTソケットのTXとRXをジャンパでつなぎ、9600bps・115200bpsで64バイトを送って、一致するかを調べます。4chに別々のパターンを同時に送り、混ざらないかも確認できます。
+
+### [EnOceanCh0](examples/EnOceanCh0)
+
+**実機の確認。** ch0にEnOceanユニット（[enocean-m5-unit](https://github.com/xmakers-lab/enocean-m5-unit)、57600bps）をつなぎ、バージョン取得コマンドの送受信と、センサー電文（ESP3）の受信・表示を行います。
+
+---
+
+## 動作確認の状況
+
+2026年12月に、M5Stack Basicで確認しました。
+
+| 確認内容 | 結果 |
+| --- | --- |
+| 内部ループバック（ch0〜ch3） | 4ch すべて正常 |
+| 外付けループバック（ch0〜ch2、9600／115200bps、64バイト） | 一致 |
+| 外付けループバック（ch3） | 一致 |
+| EnOceanユニット（ch0、57600bps）：コマンド送信と応答の受信 | 正常 |
+| EnOceanユニット（ch0）：センサー電文の受信 | 正常（CRC不一致なし） |
+
+---
+
+## ライセンス
+
+[MIT License](LICENSE)
