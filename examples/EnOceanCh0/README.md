@@ -31,12 +31,21 @@ M5Stackに直接つなぐ既存のサンプル（[enocean-m5-unit](https://githu
 
 - [PlatformIO](https://platformio.org/)
 - Framework: Arduino
-- Board: `m5stack-core-esp32`（M5Stack Basic）
 - 依存ライブラリ: [M5Unified](https://github.com/m5stack/M5Unified)
+
+## 対応機種
+
+M5Unifiedを使っているため、ソースは全機種共通です。Port A（I2C）のピンは、機種に応じて自動で選ばれます。
+
+| 機種 | PlatformIO環境 | Port A (SDA/SCL) |
+| --- | --- | --- |
+| M5Stack Basic | `m5stack-basic` | 21 / 22 |
+| M5Stack Core2 | `m5stack-core2` | 32 / 33 |
+| M5Stack CoreS3 / CoreS3 SE | `m5stack-cores3` | 2 / 1 |
 
 ## 使い方
 
 ```
-pio run -t upload
+pio run -e m5stack-core2 -t upload
 pio device monitor
 ```

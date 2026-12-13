@@ -12,8 +12,6 @@
 
 #define FREF_HZ 24000000UL
 
-static const int PIN_SDA = 21;
-static const int PIN_SCL = 22;
 static const uint8_t ADDRS[4] = {0x6C, 0x5C, 0x2C, 0x1C};
 static const uint32_t BAUDS[] = {9600, 115200};
 static const int NB = sizeof(BAUDS) / sizeof(BAUDS[0]);
@@ -124,9 +122,14 @@ void runTest() {
 }
 
 void setup() {
-  M5.begin();
+  auto cfg = M5.config();
+  M5.begin(cfg);
   Serial.begin(115200);
-  Wire.begin(PIN_SDA, PIN_SCL, 100000);
+  // Port A（Grove、I2C）のピンは機種ごとに違うため、M5Unifiedから自動で取得する
+  int sda = M5.getPin(m5::pin_name_t::port_a_sda);
+  int scl = M5.getPin(m5::pin_name_t::port_a_scl);
+  Serial.printf("Port A: SDA=GPIO%d SCL=GPIO%d\n", sda, scl);
+  Wire.begin(sda, scl, 100000);
   M5.Lcd.setFont(&fonts::efontJA_16);  // 見やすい等幅フォント（日本語対応）
   M5.Lcd.setTextSize(1);
   M5.Lcd.setTextColor(WHITE, BLACK);

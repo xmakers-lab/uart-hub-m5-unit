@@ -86,7 +86,7 @@ GPSモジュールやEnOceanユニットなど、Grove UART対応の機器を、
 pio run -e m5stack-core2 -t upload
 ```
 
-その他のサンプルは、M5Stack Basic（SDA=GPIO21、SCL=GPIO22）で作っています。他の機種で使う場合は、`PIN_SDA` / `PIN_SCL` をその機種のPort Aに合わせて書き換えてください。
+[ExternalLoopback](examples/ExternalLoopback)、[EnOceanCh0](examples/EnOceanCh0) も、同じ機種に対応しています（Port Aのピンは自動で切り替わります）。
 
 ---
 

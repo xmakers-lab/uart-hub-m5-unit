@@ -14,8 +14,6 @@
 #define BAUD 57600UL
 #define UART_ADDR 0x6C  // ch0
 
-static const int PIN_SDA = 21;
-static const int PIN_SCL = 22;
 
 static const uint8_t REG_RHR_THR = 0x00;
 static const uint8_t REG_LSR = 0x04;
@@ -200,9 +198,14 @@ void feed(uint8_t b) {
 }
 
 void setup() {
-  M5.begin();
+  auto cfg = M5.config();
+  M5.begin(cfg);
   Serial.begin(115200);
-  Wire.begin(PIN_SDA, PIN_SCL, 100000);
+  // Port A（Grove、I2C）のピンは機種ごとに違うため、M5Unifiedから自動で取得する
+  int sda = M5.getPin(m5::pin_name_t::port_a_sda);
+  int scl = M5.getPin(m5::pin_name_t::port_a_scl);
+  Serial.printf("Port A: SDA=GPIO%d SCL=GPIO%d\n", sda, scl);
+  Wire.begin(sda, scl, 100000);
   M5.Lcd.setFont(&fonts::efontJA_16);
   M5.Lcd.setTextSize(1);
   drawHeader();
