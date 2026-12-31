@@ -38,7 +38,7 @@ GPSモジュールやEnOceanユニットなど、Grove UART対応の機器を、
 | UART側 | Grove HY2.0-4P（UARTタイプ：RX/TX/VCC/GND）×4 |
 | I2Cアドレス | ch0=`0x6C`、ch1=`0x5C`、ch2=`0x2C`、ch3=`0x1C` |
 | 電源 | 5V（ホスト側Groveから給電。基板上のLDOで3.3Vを生成） |
-| UARTソケットの電圧 | VCC・RX/TXとも3.3V |
+| UARTソケットの電圧 | VCC：5V版は5V、3.3V版は3.3V。信号（RX/TX）はどちらも3.3V |
 | I2C信号 | 3.3V |
 | クロック | 24MHz発振器（XINに入力） |
 
@@ -48,8 +48,9 @@ GPSモジュールやEnOceanユニットなど、Grove UART対応の機器を、
 
 ## 注意
 
-- 電源は、ホスト側のGrove（Port A）の**5V**から取ります。基板上のLDOで3.3Vを作り、MAX14830・I2Cのプルアップ・UARTソケットのVCCに供給します。
-- **UARTソケットの信号とVCCは3.3Vです。** 5V駆動のUART機器をつなぐ場合は、別途レベル変換が必要です。
+- 電源は、ホスト側のGrove（Port A）の**5V**から取ります。基板上のLDOで3.3Vを作り、MAX14830とI2Cのプルアップに供給します。
+- **UARTソケットのVCCは、「ソケット5V版」が5V、「ソケット3.3V版」が3.3Vです。信号はどちらも3.3Vです。** 5Vの信号を出す機器は、別途レベル変換が必要です。
+- ソケット5V版は、ジャンパーのカット／はんだ付けで、ソケット側の電源を3.3Vに切り替えることもできます。必ず電源を切り、ジャンパ（JP1・JP2の2か所）を同じ設定にしてください。設定が食い違うと、5Vと3.3Vが直結して故障します。
 - Groveケーブル・つなぐUART機器は付属しません。
 - ボーレートは、24MHzの分周で決まります（本リポジトリのサンプルは、`(24MHz) / (16 × ボーレート)` を整数部と小数部（1/16単位）に分けて設定しています）。9600bpsは誤差なし、115200bpsは約+0.16%、57600bpsは約-0.08%です。
 
@@ -86,7 +87,7 @@ GPSモジュールやEnOceanユニットなど、Grove UART対応の機器を、
 pio run -e m5stack-core2 -t upload
 ```
 
-[ExternalLoopback](examples/ExternalLoopback)、[EnOceanCh0](examples/EnOceanCh0) も、同じ機種に対応しています（Port Aのピンは自動で切り替わります）。
+[ExternalLoopback](examples/ExternalLoopback)、[EnOceanCh0](examples/EnOceanCh0) も、同じPlatformIO環境でビルドできます（Port Aのピンは自動で切り替わります）。EnOceanCh0は、Basic / Core2 / CoreS3 SE で動作を確認しています。
 
 ---
 
@@ -110,7 +111,7 @@ pio run -e m5stack-core2 -t upload
 
 ## 動作確認の状況
 
-2026年12月に、M5Stack Basicで確認しました（Basicサンプルは、Core2・CoreS3/CoreS3 SEでも確認）。
+2026年12月に確認しました。機種の記載がない項目は、M5Stack Basicでの確認です。
 
 | 確認内容 | 結果 |
 | --- | --- |
@@ -118,7 +119,7 @@ pio run -e m5stack-core2 -t upload
 | 内部ループバック（ch0〜ch3） | 4ch すべて正常 |
 | 外付けループバック（ch0〜ch2、9600／115200bps、64バイト） | 一致 |
 | 外付けループバック（ch3） | 一致 |
-| EnOceanユニット（ch0、57600bps）：コマンド送信と応答の受信 | 正常 |
+| EnOceanユニット（ch0、57600bps）：コマンド送信と応答の受信（Basic / Core2 / CoreS3 SE） | 正常 |
 | EnOceanユニット（ch0）：センサー電文の受信 | 正常（CRC不一致なし） |
 
 ---
